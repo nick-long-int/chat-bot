@@ -2,6 +2,9 @@ package ru.gnidenko.userservice.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,6 +28,7 @@ public class UserService {
     private final UserRepo userRepo;
     private final UserMapper userMapper;
 
+    @CacheEvict(key = "#id", value = "users")
     @Transactional(
         isolation = Isolation.READ_COMMITTED,
         propagation = Propagation.REQUIRED
@@ -38,7 +42,13 @@ public class UserService {
     @Transactional(
         readOnly = true
     )
+    @Cacheable(key ="#id", value = "users")
     public UserDto findUser(Long id) {
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         User user = userRepo.findById(id)
             .orElseThrow(() -> new NotFoundException("User not found with id: " + id));
         return userMapper.toUserDto(user);
@@ -54,6 +64,7 @@ public class UserService {
             .toList();
     }
 
+    @CachePut(key = "#id", value = "users")
     @Transactional(
         isolation = Isolation.READ_COMMITTED,
         propagation = Propagation.REQUIRED
