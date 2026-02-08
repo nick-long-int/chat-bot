@@ -2,6 +2,7 @@ package ru.gnidenko.securityservice.service;
 
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -31,6 +32,7 @@ public class AuthService {
     private final JwtProducer jwtProducer;
     private final PasswordEncoder passwordEncoder;
 
+    @CachePut(key = "#id", value = "users")
     @Transactional(
         isolation = Isolation.READ_COMMITTED,
         propagation = Propagation.REQUIRED

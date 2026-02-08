@@ -26,4 +26,12 @@ services:
       - server
       - /data
       - --console-address
-      - :9001
+      - :9001\
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+
